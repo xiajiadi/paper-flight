@@ -116,7 +116,7 @@ const CorridorSegment = ({
             />
 
             {/* === WELCOME AREA (Start of segment) - MOVED CLOSER === */}
-            <group position={[0, 0, zOffset - 2]}>
+            {zOffset - 2 <= zClip && <group position={[0, 0, zOffset - 2]}>
                 {/* Portfolio title - centered */}
                 <HeroText position={[0, 1.02, -0.5]} />
 
@@ -126,11 +126,11 @@ const CorridorSegment = ({
 
                 {/* Doodles around avatar */}
                 <Doodles />
-            </group>
+            </group>}
 
             {/* === DOOR SECTIONS (wall + door + label as one unit) === */}
             {/* Hidden during entrance animation for segment -1 */}
-            {!hideSegmentDoors && doors.map((door) => (
+            {!hideSegmentDoors && doors.filter(door => zOffset + door.relativeZ + 2 <= zClip).map((door) => (
                 <DoorSection
                     key={door.id}
                     position={[

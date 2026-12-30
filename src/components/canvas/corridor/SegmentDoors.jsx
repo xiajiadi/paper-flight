@@ -2,7 +2,7 @@ import { guidePoint, journey } from '../crabJourney';
 import { cue } from '../../../utils/effects';
 import { useRef, useState, useMemo, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../hooks/useDeferredTexture';
 import * as THREE from 'three';
 import gsap from 'gsap';
 

@@ -5,7 +5,8 @@ import Desk from './Desk';
 import CampusPicture from './CampusPicture';
 import { journey } from '../crabJourney';
 import { useMemo, useState, useRef, useEffect } from 'react';
-import { useTexture, Text } from '@react-three/drei';
+import { Text } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../hooks/useDeferredTexture';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import gsap from 'gsap';
@@ -32,7 +33,7 @@ const tempEuler = new THREE.Euler();
 const tempQuat = new THREE.Quaternion();
 
 
-const CABIN_SKETCH_URL = '/fonts/CabinSketch-Regular.ttf';
+const CABIN_SKETCH_URL = '/fonts/CabinSketch-Regular.woff';
 
 const PictureContent = ({ imagePath, imagePaintedPath, width, height, isPainted }) => {
     const texture = useTexture(imagePath);
@@ -549,7 +550,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
             })}
 
             {/* === STOLIK (obrócony 90°, przy lewej ścianie) === */}
-            <group position={[tableConfig.x, floorY, tableConfig.z]} rotation={[0, Math.PI / 2, 0]}>
+            {tableConfig.z <= zClip && <group position={[tableConfig.x, floorY, tableConfig.z]} rotation={[0, Math.PI / 2, 0]}>
                 {/* Nogi stolika */}
                 {[
                     [-tableConfig.width / 2 + 0.1, -tableConfig.depth / 2 + 0.1],
@@ -577,7 +578,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                 <group position={[0, tableConfig.height + tableConfig.topThickness, 0]}>
                     <Desk z={tableConfig.z} setCameraOverride={setCameraOverride} />
                 </group>
-            </group>
+            </group>}
 
             {/* =============================================
                 RAMKI NA ZDJĘCIA NA ŚCIANACH
@@ -588,7 +589,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                 Żeby zmienić pozycję/rozmiar konkretnej ramki,
                 edytuj odpowiedni obiekt w tablicy 'frames' powyżej.
             */}
-            {frames.map((frame) => (
+            {frames.filter(frame => frame.z <= zClip).map((frame) => (
                 <InspectableFrame
                     key={frame.id}
                     frame={frame}
@@ -602,7 +603,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
 
             {/* === SZAFKA (CABINET) === */}
             {/* Prosty box jako placeholder, naprzeciwko drzwi About (Left -48) -> więc szafka na Right -51 */}
-            <mesh
+            {zOffset - 51 <= zClip && <mesh
                 position={[wallX - .322, floorY + .5, zOffset - 51]}>
                 <boxGeometry args={[.63, 1, .98]} />
                 {/* 
@@ -620,14 +621,14 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                 <meshBasicMaterial color="#e0e0e0" attach="material-3" map={cabinetRestTexture} />
                 <meshBasicMaterial color="#e0e0e0" attach="material-4" map={cabinetRestTexture} />
                 <meshBasicMaterial color="#e0e0e0" attach="material-5" map={cabinetRestTexture} />
-            </mesh>
+            </mesh>}
 
-            <Keepsake wallX={wallX} floorY={floorY} z={zOffset-51} setCameraOverride={setCameraOverride} />
-            <Crabapple x={-wallX+.8} y={floorY+1.5} z={zOffset-58} />
+            {zOffset - 51 <= zClip && <Keepsake wallX={wallX} floorY={floorY} z={zOffset-51} setCameraOverride={setCameraOverride} />}
+            {zOffset - 58 <= zClip && <Crabapple x={-wallX+.8} y={floorY+1.5} z={zOffset-58} />}
 
             {/* === KRATKI WENTYLACYJNE (VENTILATION GRATES) === */}
             {/* Generujemy kratkę na przeciwległej ścianie dla każdego obrazu */}
-            {frames.map((frame, i) => {
+            {frames.filter(frame => frame.z <= zClip).map((frame, i) => {
                 const isFrameLeft = frame.side === 'left';
                 const grateSide = isFrameLeft ? 'right' : 'left';
 

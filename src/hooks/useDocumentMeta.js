@@ -12,27 +12,27 @@ import { useScene } from '../context/SceneContext';
 const ROOM_META = {
     null: {
         path: '/',
-        title: 'xiajiadi — Interactive 3D Portfolio',
+        title: '个人网站 | 夏佳迪',
         description: 'Interactive 3D portfolio by xiajiadi. Explore web projects and creative experiments in a hand-drawn gallery.',
     },
     about: {
         path: '/about',
-        title: 'About Me — xiajiadi Portfolio',
+        title: '关于我 | 个人网站 · 夏佳迪',
         description: 'Learn about xiajiadi and explore an interactive 3D web portfolio.',
     },
     gallery: {
         path: '/gallery',
-        title: 'Gallery & Projects — xiajiadi Portfolio',
+        title: '作品展厅 | 个人网站 · 夏佳迪',
         description: 'Browse an interactive 3D gallery of web projects displayed as hand-drawn cards.',
     },
     studio: {
         path: '/studio',
-        title: 'The Studio — xiajiadi Portfolio',
+        title: '工作室 | 个人网站 · 夏佳迪',
         description: 'Explore technologies and projects displayed on floating monitors in an immersive 3D space.',
     },
     contact: {
         path: '/contact',
-        title: 'Contact — xiajiadi Portfolio',
+        title: '联系 | 个人网站 · 夏佳迪',
         description: 'Visit the GitHub profile of xiajiadi from this interactive 3D contact room.',
     },
 };
@@ -82,12 +82,12 @@ export function useDocumentMeta() {
         if (ogDesc) ogDesc.setAttribute('content', meta.description);
 
         const ogUrl = document.querySelector('meta[property="og:url"]');
-        if (ogUrl) ogUrl.setAttribute('content', `https://xiajiadi1.us.ci${meta.path}`);
+        if (ogUrl) ogUrl.setAttribute('content', `https://perf-preview.xiajiadi1.us.ci${meta.path}`);
 
         // Update canonical link to ensure virtual routes are correctly indexable as separate pages
         const canonicalTag = document.querySelector('link[rel="canonical"]');
         if (canonicalTag) {
-            canonicalTag.setAttribute('href', `https://xiajiadi1.us.ci${meta.path}`);
+            canonicalTag.setAttribute('href', `https://perf-preview.xiajiadi1.us.ci${meta.path}`);
         }
 
         // Push to browser history (only if not handling a popstate event and room actually changed)

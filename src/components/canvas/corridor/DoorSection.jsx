@@ -1,10 +1,13 @@
 import { journey, guidePoint } from '../crabJourney';
-import { useRef, useState, useCallback, useEffect, useMemo } from 'react';
+import { startTransition, useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Text, useTexture } from '@react-three/drei';
+import { Text } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../hooks/useDeferredTexture';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import RoomInterior from './RoomInterior';
+import { reportLoading } from '../../../utils/loadingStatus';
+import { recording } from './RoomWarmup';
 import '../shaders/RevealMaterial'; // Registers alpha-discard reveal shader
 import { useScene } from '../../../context/SceneContext';
 import { useAchievements } from '../../../context/AchievementsContext';
@@ -84,8 +87,11 @@ const DoorSection = ({
     const [isInsideRoom, setIsInsideRoom] = useState(false);
     const [isTiltLocked, setIsTiltLocked] = useState(false); // Lock tilt when entering room
     const [shouldRenderRoom, setShouldRenderRoom] = useState(false); // Lazy loading state
+    const [nearby, setNearby] = useState(false);
+    const [reserved, setReserved] = useState(recording && segmentIndex === 0);
     const alignedRef = useRef(false);
     const roomReadyRef = useRef(false);
+    const openingRef = useRef(false);
     const { camera } = useThree();
     const closeTimerRef = useRef(null);
 
@@ -161,6 +167,7 @@ const DoorSection = ({
             setIsOpen(false);
             setIsInsideRoom(false);
             setIsAnimating(false);
+            setNearby(false);
             setShouldRenderRoom(false); // Unmount room content
             setIsTiltLocked(false);
             alignedRef.current = false;
@@ -345,8 +352,17 @@ const DoorSection = ({
             }
         }
 
+        const distance = camera.position.z - position[2];
+        // Only stage the approaching door. A wider exit band prevents oscillation
+        // while the pointer and camera settle. A click always takes precedence.
+        if (hasEntered && !isTeleporting && !currentRoom && !isAnimating && !journey.door) {
+            if (!nearby && distance > 0 && distance < 18.5) {
+                startTransition(() => setNearby(true));
+            } else if (nearby && (distance < -1 || distance > 22)) {
+                startTransition(() => setNearby(false));
+            }
+        }
         if (doorId && handleRef.current) {
-            const distance = camera.position.z - position[2];
             if (distance >= -.2 && distance < 18) {
                 guidePoint(doorId === 'gallery' ? 'handle' : doorId + 'Handle', handleRef.current, side === 'left' ? -.11 : .11, .047, .03, { distance, hover: isHovered && !isAnimating });
             }
@@ -478,8 +494,10 @@ const DoorSection = ({
         const useFastMode = isTeleport && isFastTeleport;
         const alignDuration = useFastMode ? 0.01 : 1.04;
         alignedRef.current = false;
-        // Prepare the heavy exhibits during the approach, behind the closed door.
+        openingRef.current = false;
+        // Pin this room even if the camera leaves the preload range.
         setShouldRenderRoom(true);
+        setReserved(false);
 
         // Get door world position
         const doorWorldPos = new THREE.Vector3();
@@ -531,8 +549,10 @@ const DoorSection = ({
             y: targetRotationY,
             duration: alignDuration,
             ease: useFastMode ? 'none' : 'power2.inOut',
-            onUpdate: () => {
+            onUpdate() {
                 camera.rotation.y = rotationProxy.y;
+                // The hand reaches the latch just before the camera settles.
+                if (!useFastMode && this.progress() >= .80 && roomReadyRef.current) openDoor(false);
             },
             onComplete: () => {
                 // Save aligned state for reverse animation
@@ -548,14 +568,18 @@ const DoorSection = ({
                     openDoor(useFastMode);
                     return;
                 }
-                // A slow network must not open a door onto an empty scene.
-                // Each room calls handleRoomReady after its first rendered frames.
+                // Keep rendering the corridor while the actual target finishes
+                // decoding, uploading, compiling and rehearsal. Never open
+                // an empty room or silently freeze the visitor.
+                reportLoading('正在准备这个房间的高清场景…');
             }
         });
     }, [camera, side, isOpen, isAnimating, setCameraOverride, isFastTeleport, hasEntered, currentRoom, isTeleporting, doorId]);
 
     const openDoor = useCallback((fastMode = false) => {
-        if (!doorRef.current) return;
+        if (!doorRef.current || openingRef.current) return;
+        openingRef.current = true;
+        reportLoading('');
 
         journey.pressed = performance.now();
         // Keep ownership across both renderers until the room publishes a
@@ -587,51 +611,53 @@ const DoorSection = ({
             duration: doorDuration,
             delay: fastMode ? 0 : .055,
             overwrite: 'auto',
-            ease: fastMode ? 'none' : 'sine.inOut',
-            onComplete: () => {
-                // Door is open, now fly camera through the door
-                // Get the direction the camera is looking AT THE START
-                const direction = new THREE.Vector3();
-                camera.getWorldDirection(direction);
+            ease: fastMode ? 'none' : 'sine.inOut'
+        });
 
-                const flyDistance = enterDistance; // Fly through short vestibule (3) + into room
+        // Ease into the threshold while the door finishes its swing. On a
+        // map jump the paper covers the entire move, so keep it sequential.
+        gsap.delayedCall(fastMode ? doorDuration : .78, () => {
+            // Get the direction the camera is looking AT THE START
+            const direction = new THREE.Vector3();
+            camera.getWorldDirection(direction);
 
-                // Calculate TARGET position BEFORE animating (so flight path is straight)
-                const targetX = camera.position.x + direction.x * flyDistance;
-                const targetZ = camera.position.z + direction.z * flyDistance;
+            const flyDistance = enterDistance; // Fly through short vestibule (3) + into room
 
-                // STEP 1: Fly camera forward in a STRAIGHT LINE
-                gsap.to(camera.position, {
-                    x: targetX,
-                    z: targetZ,
-                    duration: flyDuration,
-                    ease: fastMode ? 'none' : 'power2.inOut',
-                    onUpdate() {
-                        const entry = journey.entry;
-                        if (entry?.room === doorId && this.progress() > .84) entry.approaching = true;
-                    },
-                    onComplete: () => {
-                        // Save position AFTER flight
-                        roomEntryState.current = {
-                            x: camera.position.x,
-                            y: camera.position.y,
-                            z: camera.position.z,
-                            rotationY: camera.rotation.y
-                        };
+            // Calculate TARGET position BEFORE animating (so flight path is straight)
+            const targetX = camera.position.x + direction.x * flyDistance;
+            const targetZ = camera.position.z + direction.z * flyDistance;
 
-                        // NO ROTATION needed - we are already looking perpendicular to corridor
-                        // Just mark as inside
-                        setIsAnimating(false);
-                        setIsInsideRoom(true);
+            // STEP 1: Fly camera forward in a STRAIGHT LINE
+            gsap.to(camera.position, {
+                x: targetX,
+                z: targetZ,
+                duration: flyDuration,
+                ease: fastMode ? 'none' : 'power2.inOut',
+                onUpdate() {
+                    const entry = journey.entry;
+                    if (entry?.room === doorId && this.progress() > .84) entry.approaching = true;
+                },
+                onComplete: () => {
+                    // Save position AFTER flight
+                    roomEntryState.current = {
+                        x: camera.position.x,
+                        y: camera.position.y,
+                        z: camera.position.z,
+                        rotationY: camera.rotation.y
+                    };
 
-                        journey.door = null;
-                        journey.leftRoom = null;
-                        enterRoom(doorId);
-                        onEnter?.();
-                        if (fastMode) signalRoomReady();
-                    }
-                });
-            }
+                    // NO ROTATION needed - we are already looking perpendicular to corridor
+                    // Just mark as inside
+                    setIsAnimating(false);
+                    setIsInsideRoom(true);
+
+                    journey.door = null;
+                    journey.leftRoom = null;
+                    enterRoom(doorId);
+                    onEnter?.();
+                    if (fastMode) signalRoomReady();
+                }
+            });
         });
     }, [side, onEnter, camera, enterRoom, doorId, signalRoomReady]);
 
@@ -640,11 +666,14 @@ const DoorSection = ({
     const handleRoomReady = useCallback(() => {
         // Guard: only call openDoor once
         if (roomReadyRef.current) return;
-
-
         roomReadyRef.current = true;
         if (alignedRef.current) openDoor(isFastTeleport);
     }, [openDoor, isFastTeleport]);
+
+    const staged = reserved || shouldRenderRoom || (nearby && !currentRoom && !isTeleporting);
+    useEffect(() => {
+        if (!staged) roomReadyRef.current = false;
+    }, [staged]);
 
     // Exit room function - TRUE REVERSE animation (like rewinding video)
     const exitRoom = useCallback(() => {
@@ -748,6 +777,7 @@ const DoorSection = ({
                                 alignedRef.current = false;
                                 roomReadyRef.current = false;
 
+                                setNearby(false);
                                 setShouldRenderRoom(false);
                                 journey.returning = null;
                                 journey.leftRoom = doorId;
@@ -1015,7 +1045,7 @@ const DoorSection = ({
                         {label === 'THE GALLERY' && (
                             <group position={[0, 0, 0.01]}>
                                 <Text
-                                    font="/fonts/CabinSketch-Bold.ttf"
+                                    font="/fonts/CabinSketch-Bold.woff"
                                     fontSize={0.25}
                                     color="#111111"
                                     anchorX="center"
@@ -1025,7 +1055,7 @@ const DoorSection = ({
                                     THE
                                 </Text>
                                 <Text
-                                    font="/fonts/CabinSketch-Bold.ttf"
+                                    font="/fonts/CabinSketch-Bold.woff"
                                     fontSize={0.25}
                                     color="#111111"
                                     anchorX="center"
@@ -1039,7 +1069,7 @@ const DoorSection = ({
                         {label === 'THE STUDIO' && (
                             <group position={[0, 0, 0.01]}>
                                 <Text
-                                    font="/fonts/CabinSketch-Bold.ttf"
+                                    font="/fonts/CabinSketch-Bold.woff"
                                     fontSize={0.25}
                                     color="#111111"
                                     anchorX="center"
@@ -1049,7 +1079,7 @@ const DoorSection = ({
                                     THE
                                 </Text>
                                 <Text
-                                    font="/fonts/CabinSketch-Bold.ttf"
+                                    font="/fonts/CabinSketch-Bold.woff"
                                     fontSize={0.25}
                                     color="#111111"
                                     anchorX="center"
@@ -1062,7 +1092,7 @@ const DoorSection = ({
                         )}
                         {label === 'THE ABOUT' && (
                             <Text
-                                font="/fonts/CabinSketch-Bold.ttf"
+                                font="/fonts/CabinSketch-Bold.woff"
                                 fontSize={0.30}
                                 color="#111111"
                                 anchorX="center"
@@ -1074,7 +1104,7 @@ const DoorSection = ({
                         )}
                         {label === "LET'S CONNECT" && (
                             <Text
-                                font="/fonts/CabinSketch-Bold.ttf"
+                                font="/fonts/CabinSketch-Bold.woff"
                                 fontSize={0.25}
                                 color="#111111"
                                 anchorX="center"
@@ -1102,7 +1132,8 @@ const DoorSection = ({
                     {/* Always render, but pass showRoom prop for lazy loading giant room */}
                     <RoomInterior
                         label={label}
-                        showRoom={shouldRenderRoom}
+                        roomId={doorId}
+                        showRoom={staged}
                         reveal={isOpen}
                         onReady={handleRoomReady}
                         isExiting={isInsideRoom && isAnimating}

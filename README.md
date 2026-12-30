@@ -1,82 +1,93 @@
 <div align="center">
 
-# 纸上飞行 · Paper Flight
+# 个人网站
 
-**推开门，跟着小克走。路过的铅笔画会慢慢有颜色。**
+**一座可以走进去、可以亲手染上颜色的手绘作品集。**
 
-[进入展厅](https://xiajiadi1.us.ci/)　·　[轻量入口](https://xiajiadi1.us.ci/start/)　·　[在本地运行](#在本地运行)　·　[性能记录](#性能记录)
+A little hand-drawn world on the web · 夏佳迪
 
-[![樱花树、花坛和藏在花里的小猫，点击进入展厅](docs/entrance.png)](https://xiajiadi1.us.ci/)
+[![走进个人网站：樱花树、风铃、猫咪与小克](docs/entrance.png)](https://perf-preview.xiajiadi1.us.ci/)
 
-**React 19　 /　 Three.js　 /　 React Three Fiber　 /　 GSAP　 /　 GLSL**
+### [✦ 进入网站，开始参观 →](https://perf-preview.xiajiadi1.us.ci/)
+
+[直接浏览作品索引](https://perf-preview.xiajiadi1.us.ci/start/)　·　[认识我](https://perf-preview.xiajiadi1.us.ci/about)　·　[房间导览](#沿着走廊走一走)
 
 </div>
 
-## 一条走廊，四扇门
+---
 
-我把作品挂在阳台上，把常用的工具搬进一圈会转的显示器。想看我去过的地方，就坐上纸飞机。在海边走到尽头，小克会替你推开那扇写着 ∞ 的门。
+## 欢迎来我家
 
-| [01　The Gallery · 阳台](https://xiajiadi1.us.ci/gallery) | [02　The Studio · 工作室](https://xiajiadi1.us.ci/studio) |
-| --- | --- |
-| [![晾衣绳上的项目手稿](docs/gallery.png)](https://xiajiadi1.us.ci/gallery) | [![悬空的电视、电脑和手机](docs/studio.png)](https://xiajiadi1.us.ci/studio) |
-| 滚动画架，选一张纸。点开能读到项目介绍、技术栈和源码链接。 | 拖动设备，点亮一块屏幕。出门后，桌上还有一台可以敲命令的电脑。 |
-| **[03　About · 纸上飞行](https://xiajiadi1.us.ci/about)** | **[04　Contact · 海边](https://xiajiadi1.us.ci/contact)** |
-| [![纸飞机飞过逐渐着色的山谷](docs/flight.png)](https://xiajiadi1.us.ci/about) | [![栈桥边的漂流桶与远处的灯塔](docs/contact.png)](https://xiajiadi1.us.ci/contact) |
-| 滚轮控制航程。试着突然加速，再松开滚轮，看看副驾驶还能不能爬回来。 | 点漂流桶看主页。别急着走，小克第一次上栈桥，脚底可不太稳。 |
+我是夏佳迪，湖南师范大学的一名教育技术学学生。我想把自己的作品、喜爱的技术、校园的风景和一些天马行空的想法，放在一间可以亲自走进去的房子里。
 
-### 别错过墙上的画
+推开樱花树下的门，你会遇见一只橙色的小螃蟹——**小克**。跟着它走过铅笔画一样的走廊，打开不同的房间；手指或鼠标掠过的地方，原本的黑白画也会慢慢染上颜色。
 
-[![湖南师范大学校门局部上色，小克抓紧画框](docs/campus.png)](https://xiajiadi1.us.ci/)
+这里没有一成不变的作品列表。慢慢逛，想看哪里，就自己走过去。
 
-进门后用滚轮或上下滑动沿走廊移动。单击画框，移动指针，观察颜色从笔尖旁边洇开。试试快速晃一下画框，再按 `Esc` 把画挂回去。
+<div align="center">
 
-想直接去某个房间，可以用右上角的地图。上面的链接也能预选房间，打开后点一下入口大门即可。音量和成就各有自己的按钮。
+[![真实交互动图：点击大门，小克带你走入走廊](docs/enter.gif)](https://perf-preview.xiajiadi1.us.ci/)
 
-## 在本地运行
+<sub>实景交互预览 · 点击大门，跟着小克进入手绘世界</sub>
 
-使用 Node.js 22.12+ 或 24 和 npm。推荐支持 WebGL 2 的浏览器。
+</div>
 
-```bash
-git clone https://github.com/xiajiadi/paper-flight.git
-cd paper-flight
-npm ci
-npm run dev
-```
+[![走廊中的手绘自画像与小克](docs/hallway.png)](https://perf-preview.xiajiadi1.us.ci/)
 
-生产预览用 `npm run build` 和 `npm run preview`。将 `dist/` 部署到站点根目录，参考 [Nginx 配置](deploy/nginx.conf) 替换域名、证书和站点路径。四个房间的地址都返回入口 HTML，丢失的贴图和脚本保留真实的 404。
+## 沿着走廊走一走
 
-不需要数据库或 API 密钥。桌上电脑运行预设的本地演示。海边的信纸会将草稿复制到剪贴板。GitHub 和 ChatGPT 指向我的主页，其余社交昵称是展览设定，链接通往各平台首页。
+四扇门，四种不同的世界。点击每张图，都可以前往对应的房间。
 
-## 拆开看看
+| [01 · 阳台 / Gallery](https://perf-preview.xiajiadi1.us.ci/gallery) | [02 · 工作室 / Studio](https://perf-preview.xiajiadi1.us.ci/studio) |
+| :---: | :---: |
+| [![长沙阳台上晾晒的项目手稿](docs/gallery.png)](https://perf-preview.xiajiadi1.us.ci/gallery) | [![漂浮旋转的屏幕与小克](docs/studio.png)](https://perf-preview.xiajiadi1.us.ci/studio) |
+| 把一件件作品挂上晾衣绳。远处是长沙的风景，近处是杏序、课溯、手语星球、二里半等 **12 件作品**。滚动挑选，点击画框，看看每个作品背后的故事。 | 电视、手机与电脑悄悄悬浮在空中。拖动旋转、挑一块屏幕打开，走进我的工具箱、创作与调试日常。 |
+| [03 · 纸上飞行 / About](https://perf-preview.xiajiadi1.us.ci/about) | [04 · 海边 / Contact](https://perf-preview.xiajiadi1.us.ci/contact) |
+| [![一架纸飞机穿过暖色山谷](docs/flight.png)](https://perf-preview.xiajiadi1.us.ci/about) | [![海港的栈桥、漂流桶、纸船与灯塔](docs/contact.png)](https://perf-preview.xiajiadi1.us.ci/contact) |
+| 和小克一起乘纸飞机出发。从云朵、山谷飞向远处的风景，在行进中认识我。 | 在画出来的海面上吹吹风。点一点漂流桶、纸船和远处的灯塔，看看它们的反应。 |
 
-| 想改什么 | 从这里开始 |
-| --- | --- |
-| 小克去哪儿、什么时候说话 | [动作和落点](src/components/canvas/CrabGuide.jsx) · [台词](src/components/canvas/crabSpeech.js) · [无限门](src/components/canvas/corridor/SegmentDoors.jsx) |
-| 画框里的水彩和波纹 | [湿润范围与扩散](src/components/canvas/inkWash.js) · [画框交互](src/components/canvas/corridor/CampusPicture.jsx) |
-| 12 张项目手稿和工作室屏幕 | [作品清单](src/components/canvas/rooms/Gallery/projects.js) · [设备内容](src/components/canvas/rooms/Studio/contentData.js) |
-| 飞行路线与海边动作 | [飞行场景](src/components/canvas/rooms/About/InfiniteSkyManager.jsx) · [小克的航线](src/components/canvas/rooms/Contact/harbour.js) |
-| 进门前要加载什么 | [走廊分段](src/components/canvas/corridor/InfiniteCorridorManager.jsx) · [房间预加载](src/components/canvas/corridor/RoomWarmup.jsx) |
+## 把黑白世界一点点染成彩色
 
-## 性能记录
+走廊的墙上挂着几幅我熟悉的风景：湖师大校门、桃子湖、橘子洲、爱晚亭。走近它们，点开画框，再用鼠标或手指轻轻划过画面，就像在纸上涂水彩。小克甚至会偷偷抓住画框陪你一起玩。
 
-同一台电脑，Chromium 无头模式，1440 × 806，设备像素比 1。对比改动前后的本地生产预览，各使用一个新浏览器上下文。下表是单次采样，包含开场撕纸动画，公网加载还取决于网速。
+[![湖南师范大学校门的手绘图正在被染色](docs/campus.png)](https://perf-preview.xiajiadi1.us.ci/)
 
-| 测量项 | 优化前 | 本版 |
-| --- | ---: | ---: |
-| 导航开始到首页可操作 | 16.28 s | 6.47 s |
-| 此时已完成的资源请求 | 198 | 96 |
-| 资源响应体总量 | 32.32 MB | 21.33 MB |
-| 门外每帧绘制调用中位数 | 353 | 63 |
-| 走廊每帧绘制调用中位数 | 310 | 234 |
+## 小克藏了什么？
 
-- 走近房间再准备场景，空闲时分批绘制项目纸张和工作室屏幕。地图跳转会提前加载目标房间。
-- 把地板、墙面、天花板和踢脚线分别合批。保留原有的木纹方向、拼接和开门位置。
-- 七张入口插图按原尺寸无损转码。带内容版本的贴图和构建文件可长期缓存，入口页面每次重新验证。
+这只橙色小螃蟹并不是一张静止的贴纸。它会指路、搭顺风肩、跳上晾衣绳、坐着纸飞机吹风，也会因为你走得太快而着急。**有些好玩的东西，要停一会儿才能发现。**
 
-测量以 `.sr-overlay` 挂载为可操作时间点。资源体积取 Resource Timing 的 `encodedBodySize` 之和。稳定场景各取 2.9 秒，逐帧统计 WebGL 绘制调用。绘制调用减少不代表帧率同比提高。
+- 🌸 **门口**：看看花丛里的猫咪、樱花与会响的风铃；别急着推门。
+- 🖼️ **走廊**：给校园画作上色，找找相框和海棠里躲着的小克。
+- 🖥️ **桃子湖工作台**：走到走廊里的电脑前，点开屏幕，试着输入一句话。
+- 🧺 **阳台与工作室**：画纸会摇晃，屏幕可以旋转、选中；仔细看看小克去了哪里。
+- ☁️ **纸上飞行**：一路飞过去，看看小克怎样追着云朵跑。
+- 🌊 **海边**：不止漂流桶，纸船、灯塔和云也等着被你发现。
+- ♾️ **走廊尽头**：那扇标着「∞」的门，会通往哪里？
 
-## 致谢与许可
+<details>
+<summary>🔎 想要一点额外的提示？（点击展开）</summary>
 
-基于 [Tomasz Szmajda 的 portfolio-itom](https://github.com/ITomPoland/portfolio-itom) 改作。感谢原作者设计的手绘走廊和纸张交互。代码沿用 [MIT 许可](LICENSE)。字库和技术图标的许可见 [fonts](public/fonts) 和 [tech](public/textures/gallery/tech/LICENSE.txt)。
+在走廊的电脑里输入「夜里飘花」或 `/help`，试试改变桃子湖的天气。走完四个房间，回到走廊继续向前，留意那扇「∞」门。右上角的奖杯还可以查看已经完成的 **6 枚探索成就**。
 
-插画、贴图、文案、品牌标志和音频的权利归各自权利人所有。代码许可不包含这些素材的再授权。背景音乐为《A Little Story》。如需另行使用相关素材，请先取得相应许可。
+</details>
+
+## 怎么玩
+
+- **电脑**：点击大门，滚动鼠标滚轮前后移动；点击门把手、画框和屏幕探索，拖拽旋转工作室；按 `Esc` 退出部分特写。
+- **手机**：上下滑动游览，触摸点选；工作室同样可以拖动。右上角地图能帮助你快速找到房间。
+- **成就**：右上角奖杯记录六种探索互动，看看自己完成了几项。
+- **如果设备不支持三维渲染**：[直接打开轻量作品索引](https://perf-preview.xiajiadi1.us.ci/start/)，也可以继续浏览。
+
+---
+
+<div align="center">
+
+### 现在，推开门吧。
+
+[**进入我的个人网站 ↗**](https://perf-preview.xiajiadi1.us.ci/)
+
+愿你在这个小小的纸上世界里，找到一点好奇与快乐。
+
+</div>
+
+<sub>灵感与致谢：本网站基于 [Tomasz Szmajda 的 portfolio-itom](https://github.com/ITomPoland/portfolio-itom) 改作，感谢原作者的手绘走廊与纸张交互设计。代码沿用 [MIT 许可](LICENSE)。本仓库的插画、贴图、品牌标志、字体及音频的权利归各自权利人所有，不因代码许可而获得再授权。字体和技术图标许可详见 [fonts](public/fonts) 与 [tech](public/textures/gallery/tech/LICENSE.txt)。</sub>

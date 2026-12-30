@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
 import PaperAirplane from './PaperAirplane';
 import InfiniteSkyManager, { paths } from './InfiniteSkyManager';
-import { useTexture } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../../hooks/useDeferredTexture';
 export const prepare = () => useTexture.preload(paths);
 import { useScene } from '../../../../context/SceneContext';
 import { useAchievements } from '../../../../context/AchievementsContext';

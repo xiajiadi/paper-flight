@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { useTexture } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../hooks/useDeferredTexture';
 import { PlaneGeometry, RepeatWrapping, ClampToEdgeWrapping, DoubleSide, FrontSide, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 

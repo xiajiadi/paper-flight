@@ -157,7 +157,7 @@ function Station({index,art,portrait,flight,ink}) {
         });
     });
     return <group ref={root}>
-        <Text ref={title} font="/fonts/RubikScribble-Regular.ttf" fontSize={1.36} color="#302d32"
+        <Text ref={title} font="/fonts/RubikScribble-Regular.woff" fontSize={1.36} color="#302d32"
             renderOrder={4} material-fog={false} material-depthWrite={false}>{chapters[index]}</Text>
         {maps.map((m,i)=><Sheet key={i} map={m} ink={compile} anchor={el=>{pieces.current[i]=el;}}
             onPointerOver={e=>{if(root.current.visible)e.object.userData.hot=true;}}

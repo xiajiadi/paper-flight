@@ -1,7 +1,8 @@
 import { guidePoint, journey } from '../../crabJourney';
 import { useRef, useState, useMemo, useEffect, forwardRef, useImperativeHandle, memo } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
-import { Text, useTexture } from '@react-three/drei';
+import { Text } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../../hooks/useDeferredTexture';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { Observer } from 'gsap/all';
@@ -34,12 +35,12 @@ export function prepare() {
     useTexture.preload(cloudArt);
     for (const texture of ['floor','railing','klamerka','changsha']) useTexture.preload('/textures/gallery/' + texture + '.webp');
     const jobs = galleryProjects.flatMap(({tile}) => [[tile, false], [tile, true]]);
-    idleSheets(paths, jobs, ([tile, colour], [art, paper, back, , gate]) => {
+    return idleSheets(paths, jobs, ([tile, colour], [art, paper, back, , gate]) => {
         makeCover(art, colour ? back : paper, tile, colour, gate).dispose();
     });
 }
 
-const galleryFont = '/fonts/gallery-wenkai.ttf';
+const galleryFont = '/fonts/gallery-wenkai.woff';
 const PROJECT_COUNT = galleryProjects.length;
 const GAP = 2.5;
 
@@ -70,8 +71,8 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // Track if user teleported into this room 
     const wasTeleportedRef = useRef(false);
     useEffect(() => {
-        if (isTeleporting) wasTeleportedRef.current = true;
-    }, [isTeleporting]);
+        if (showRoom && isTeleporting) wasTeleportedRef.current = true;
+    }, [showRoom, isTeleporting]);
 
     useEffect(() => {
         // When the room officially shows up (doors open and user flies in)
@@ -140,13 +141,15 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         if (frameCount.current >= FRAMES_TO_WAIT) {
             hasSignaledReady.current = true;
             onReady?.();
-
-            // Wait for the DoorSection 1.5s camera fly-in to finish before showing tutorial
-            setTimeout(() => {
-                if (!isWarmup) showTutorial('gallery_inspect');
-            }, 2000);
         }
     });
+
+    // Being near the closed door must never start the tutorial.
+    useEffect(() => {
+        if (currentRoom !== 'gallery' || isWarmup || !showRoom || isExiting) return;
+        const timer = setTimeout(() => showTutorial('gallery_inspect'), 350);
+        return () => clearTimeout(timer);
+    }, [currentRoom, isWarmup, showRoom, isExiting, showTutorial]);
 
     // Config
     const RAILING_HEIGHT = 1.25; // Legacy ratio 20/(7 segments * 2.287)
@@ -215,6 +218,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // --- INTERACTION ---
     const lastTouchX = useRef(0);
     useEffect(() => {
+        if (!showRoom) return;
         // Observers enable us to normalize wheel, touch, and pointer events
         const scrollObserver = Observer.create({
             target: window,
@@ -255,9 +259,9 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     });
 
     // --- GEOMETRY & MATERIALS ---
-    const floorTexture = useTexture('/textures/gallery/floor.webp');
-    const railingTexture = useTexture('/textures/gallery/railing.webp');
-    const clothespinTexture = useTexture('/textures/gallery/klamerka.webp');
+    const floorTexture = useLoader(THREE.TextureLoader, '/textures/gallery/floor.webp');
+    const railingTexture = useLoader(THREE.TextureLoader, '/textures/gallery/railing.webp');
+    const clothespinTexture = useLoader(THREE.TextureLoader, '/textures/gallery/klamerka.webp');
 
     useEffect(() => {
         if (floorTexture) {
@@ -405,7 +409,8 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                             scrollToIndex={scrollToIndex}
                             onClick={handleCardClick}
                             isMobile={!canHover} // Use hover capability for mobile behavior logic
-                            isTransitioning={isTransitioning} // Pass down to lock out individual pointer events just in case
+                            isTransitioning={isTransitioning}
+                            revealed={showRoom} // Pass down to lock out individual pointer events just in case
                             paintProgress={uniformsData.uPaintProgress}
                             roomOrigin={uniformsData.uRoomOrigin}
                         />
@@ -425,7 +430,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 };
 
 // Sub-component for individual project cards
-const ProjectCard = memo(forwardRef(({ index, project, life, clothespinTexture, currentScroll, materials, curve, isSelected, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin }, ref) => {
+const ProjectCard = memo(forwardRef(({ revealed, index, project, life, clothespinTexture, currentScroll, materials, curve, isSelected, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin }, ref) => {
     const cardRef = useRef();
     const paperRef = useRef(); // Ref for the moving part (Paper)
     const materialRef = useRef();
@@ -678,7 +683,7 @@ const ProjectCard = memo(forwardRef(({ index, project, life, clothespinTexture, 
     }, [hovered, isSelected, btnHovered]);
 
     useFrame((state) => {
-        if (!cardRef.current) return;
+        if (!revealed || !cardRef.current) return;
         if (journey.chosen === index && paperRef.current && !isTransitioning) {
             const edge = Math.cos(paperRef.current.rotation.x);
             guidePoint('card', paperRef.current, .49, .995 * edge, 0,
@@ -1053,7 +1058,7 @@ const ProjectCard = memo(forwardRef(({ index, project, life, clothespinTexture, 
 
 // Sub-component for individual tech stack logos
 const TechStackLogo = ({ path, position }) => {
-    const texture = useTexture(path);
+    const texture = useLoader(THREE.TextureLoader, path);
     texture.colorSpace = THREE.SRGBColorSpace;
 
     return (

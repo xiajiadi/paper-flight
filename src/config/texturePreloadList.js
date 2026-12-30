@@ -1,5 +1,7 @@
+import { isTouchDevice } from '../utils/deviceDetect';
 
 // Load the same version for the scene and the preloader.
+const touch = isTouchDevice();
 const highDensity = window.devicePixelRatio > 1 && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 export const brickwork = highDensity ? '/textures/entrance/brickwork-hd.webp' : '/textures/entrance/wall_bricks_2.webp';
 export const stonePath = highDensity ? '/textures/entrance/path-hd.webp' : '/textures/entrance/stone-path.webp';
@@ -16,13 +18,15 @@ export const ENTRANCE_TEXTURES = [
     '/textures/doors/breeze-right.webp',
     '/textures/doors/handle_left_sketch.webp',
     '/textures/doors/handle_right_sketch.webp',
-    '/textures/doors/door_back_left_sketch.webp',
-    '/textures/doors/pien.webp',
+    touch ? '/textures/doors/door_back.webp' : '/textures/doors/door_back_left_sketch.webp',
+    touch ? '/textures/doors/pien_sketch.webp' : '/textures/doors/pien.webp',
     // Environment
-    '/textures/doors/breeze-right-wood.webp',
-    '/textures/doors/spring-offset-left-wood.webp',
-    '/textures/doors/handle_left_painted.webp',
-    '/textures/doors/handle_right_painted.webp',
+    ...(!touch ? [
+        '/textures/doors/breeze-right-wood.webp',
+        '/textures/doors/spring-offset-left-wood.webp',
+        '/textures/doors/handle_left_painted.webp',
+        '/textures/doors/handle_right_painted.webp',
+    ] : []),
     brickwork,
     stonePath,
     '/textures/entrance/floor_paper.webp',
@@ -30,18 +34,15 @@ export const ENTRANCE_TEXTURES = [
     '/textures/entrance/sign.webp',
     '/textures/common/jiadi.svg',
     '/textures/entrance/window_sketch.webp',
-    '/textures/entrance/tree_sketch.webp',
-    '/textures/entrance/blossoms.webp',
+    '/textures/entrance/tree-composed.webp',
+    '/textures/entrance/tree-hit-mask.png',
     '/textures/entrance/wind_chime_transparent.webp',
     '/textures/entrance/pot_with_duck.webp',
     '/textures/entrance/garden.webp',
-    '/textures/entrance/dadi_sitting_lineart_transparent.webp',
-    '/textures/entrance/dadi_sitting_no_pupils_transparent.webp',
+    '/textures/entrance/dadi-composed.webp',
     '/textures/entrance/dadi_pupil.png',
     '/textures/entrance/kitten.webp',
     '/textures/entrance/kitten-body.webp',
-    // Images
-    '/images/ink-splash.webp',
 ];
 
 // Corridor scene textures

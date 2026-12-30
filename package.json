@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "record": "vite build --mode recording --outDir dist/recording && vite preview --outDir dist/recording --host 127.0.0.1 --port 4320 --strictPort"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

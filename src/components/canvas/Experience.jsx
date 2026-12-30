@@ -1,12 +1,15 @@
 import { CrabDirector } from './CrabGuide';
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState, Suspense } from 'react';
+import { useTexture } from '@react-three/drei';
+import { CORRIDOR_TEXTURES } from '../../config/texturePreloadList';
 import { useFrame, useThree } from '@react-three/fiber';
 
 import InfiniteCorridorManager from './corridor/InfiniteCorridorManager';
 import EntranceDoors from './entrance/EntranceDoors';
 import EmptyCorridor from './entrance/EmptyCorridor';
 import TeleportRoom from './corridor/TeleportRoom';
-import RoomWarmup from './corridor/RoomWarmup';
+import RoomStage from './corridor/RoomStage';
+import RoomWarmup, { recording, rehearsed, prepareRoom } from './corridor/RoomWarmup';
 import useInfiniteCamera from '../../hooks/useInfiniteCamera';
 import SignSystem from './entrance/SignSystem';
 import useEntranceWind from './entrance/useEntranceWind';
@@ -18,6 +21,14 @@ import { useScene } from '../../context/SceneContext';
 // - ITOM/Avatar at Z≈5.5
 // - Camera starts at Z=28, ends at Z=8 (in front of avatar)
 const ENTRANCE_DOORS_Z = 22;
+function ReadyAfterFrames({ onReady, waitForRecording = false }) {
+    const frames = useRef(0);
+    useFrame(() => {
+        if (waitForRecording && recording && rehearsed.size < 4) return;
+        if (frames.current < 3 && ++frames.current === 3) onReady();
+    });
+    return null;
+}
 
 /**
  * Experience Component
@@ -27,9 +38,12 @@ const ENTRANCE_DOORS_Z = 22;
  * 2. Click doors -> they open + camera flies through
  * 3. Behind doors: infinite corridor with ITOM
  */
+function HallContent({ hall, onReady }) {
+    return <><ReadyAfterFrames onReady={onReady} />{hall}</>;
+}
 const Experience = ({ isLoaded, onSceneReady, guide }) => {
     // Use SceneContext for room state
-    const { hasEntered, markEntered, enterRoom, isTeleporting, isInRoom, pendingDoorClick } = useScene();
+    const { hasEntered, markEntered, enterRoom, isTeleporting, isInRoom, pendingDoorClick, initialRoom } = useScene();
 
     const { camera } = useThree();
     const wind = useEntranceWind(isLoaded && !hasEntered);
@@ -62,16 +76,31 @@ const Experience = ({ isLoaded, onSceneReady, guide }) => {
         // console.log('Entering:', doorId);
     }, [enterRoom]);
 
-    // This component commits only after the visible Suspense tree is ready.
-    // Allow the entrance to finish a real render before starting the tear.
-    const frames = useRef(0);
-    useFrame(() => {
-        if (frames.current < 3 && ++frames.current === 3) onSceneReady();
-    });
+    const [entranceReady, setEntranceReady] = useState(recording);
+    const [corridorReady, setCorridorReady] = useState(false);
+    const enterReady = useCallback(() => {
+        // Start the full corridor after the entrance genuinely rendered,
+        // rather than waiting for invisible rooms on the initial page.
+        for (const path of new Set(CORRIDOR_TEXTURES)) useTexture.preload(path);
+        setEntranceReady(true);
+        onSceneReady();
+    }, [onSceneReady]);
+    const hallReady = useCallback(() => {
+        setCorridorReady(true);
+        prepareRoom(initialRoom || 'gallery');
+    }, [initialRoom]);
 
+    const hall = <InfiniteCorridorManager
+        onDoorEnter={handleDoorEnter}
+        hideDoorsForSegments={hasEntered ? [] : [-1]}
+        clipSegmentNeg1={!hasEntered}
+        setCameraOverride={setCameraOverride}
+    />;
     return (
         <>
             <RoomWarmup />
+            <Suspense fallback={null}>
+            <ReadyAfterFrames onReady={enterReady} waitForRecording />
             {/* === EMPTY CORRIDOR (provides context during entrance) === */}
             {!hasEntered && (
                 <EmptyCorridor camera={camera} />
@@ -83,6 +112,7 @@ const Experience = ({ isLoaded, onSceneReady, guide }) => {
                     wind={wind}
                     position={[0, 0, ENTRANCE_DOORS_Z]}
                     onComplete={handleEntranceComplete}
+                    canEnter={corridorReady}
                 />
             )}
 
@@ -91,14 +121,14 @@ const Experience = ({ isLoaded, onSceneReady, guide }) => {
                 <SignSystem wind={wind} position={[0, 0, ENTRANCE_DOORS_Z]} />
             )}
 
-            {/* === INFINITE CORRIDOR (segment -1 SegmentDoors hidden during entrance) === */}
-            <InfiniteCorridorManager
-                onDoorEnter={handleDoorEnter}
-                hideDoorsForSegments={hasEntered ? [] : [-1]} // Hide segment -1's doors until entered
-                clipSegmentNeg1={!hasEntered} // Clip segment -1 visualization until entered
-                setCameraOverride={setCameraOverride}
-            />
+            </Suspense>
+            {(entranceReady || hasEntered) && <Suspense fallback={null}>
+            {recording ? <><ReadyAfterFrames onReady={hallReady} />{hall}</> :
+                <RoomStage roomId="corridor" reveal={corridorReady} onReady={hallReady}>
+                    <HallContent hall={hall} />
+                </RoomStage>}
 
+            </Suspense>}
             {/* === TELEPORT ROOM (renders room directly during teleportation) === */}
             <TeleportRoom />
             <CrabDirector target={guide} ready={isLoaded} />

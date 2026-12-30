@@ -1,3 +1,4 @@
+import { reportLoading } from '../../../utils/loadingStatus';
 import { cue } from '../../../utils/effects';
 import { enterWithCrab } from '../crabJourney';
 import { brickwork, stonePath } from '../../../config/texturePreloadList';
@@ -28,10 +29,12 @@ const EntranceDoors = ({
     wind,
     position = [0, 0, 22],
     onComplete,
+    canEnter = true,
     corridorHeight = 8, // Taller wall
     corridorWidth = 15 // Wider wall
 }) => {
     const leftDoorRef = useRef();
+    const queuedEntrance = useRef(false);
     const rightDoorRef = useRef();
     const leftHandleRef = useRef();
     const rightHandleRef = useRef();
@@ -120,10 +123,28 @@ const EntranceDoors = ({
 
 
 
+    useEffect(() => {
+        if (canEnter && queuedEntrance.current && !isOpen && !isAnimating) {
+            handleClick({ stopPropagation() {} });
+        }
+    }, [canEnter]);
     // Handle click
     const handleClick = (e) => {
         e.stopPropagation();
         if (isOpen || isAnimating) return;
+        if (!canEnter) {
+            if (queuedEntrance.current) return;
+            // Acknowledge the click with the original first handle motion
+            // while the full-resolution corridor is still preparing.
+            if (leftHandleRef.current) gsap.to(leftHandleRef.current.rotation, { z: .4, duration: .15, ease: 'power2.out', overwrite: true });
+            if (rightHandleRef.current) gsap.to(rightHandleRef.current.rotation, { z: -.4, duration: .15, ease: 'power2.out', overwrite: true });
+            cue('hinge');
+            queuedEntrance.current = true;
+            reportLoading('走廊正在准备，马上就可以进去。');
+            return;
+        }
+        queuedEntrance.current = false;
+        reportLoading('');
 
         // Reset cursor immediately on transition start
         document.body.style.cursor = "auto";
@@ -181,7 +202,7 @@ const EntranceDoors = ({
 
     // Handle hover - doors slightly open to indicate interactivity
     const handlePointerEnter = () => {
-        if (isOpen || isAnimating || isMobile) return;
+        if (isOpen || isAnimating || isMobile || !canEnter) return;
         document.body.style.cursor = "pointer";
 
         cue('hinge');

@@ -33,11 +33,11 @@ function serveStaticStartPage() {
 const excludedAssets = /^(?:textures\/entrance\/(?:(?:garden|blossoms|kitten(?:-body)?|dadi_sitting_\w+|wind_chime_transparent|sakura)\.png|pot_with_duck1\.webp)|sounds\/szum\w+\.mp3)$|(^|\/)(backups|avatar_anim|videos)(\/|$)|\.tmp$|_ORIGINAL\.|_backup\.|(^|\/)(?:monitor_front|rysuneknaobraz|avatar_window|cat_(?:blink|front_body|meow_body|sketch)|awatarnachmurce|SOT[DMY]|FEATURED|uowyspa|freelancewyspa|monetuneprzod|timberkittyprzod|youngmultiprzod|bioprzod|tvfront_filmik|monitorfront_postnafb|phonefront_followme|og-image|favico|_headers|_redirects)/i;
 
 function copyPortfolioAssets() {
+  const versions = {};
   return {
     name: 'copy-portfolio-assets',
     apply: 'build',
     config() {
-      const versions = {};
       for (const name of readdirSync('public/textures', { recursive: true }).sort()) {
         const path = 'textures/' + name.split(sep).join('/');
         if (excludedAssets.test(path) || !/\.(webp|png|svg)$/.test(path)) continue;
@@ -47,7 +47,11 @@ function copyPortfolioAssets() {
     },
     transformIndexHtml(_, { bundle }) {
       const experience = Object.values(bundle).find(file => file.type === 'chunk' && file.name === 'Experience');
-      return experience ? [{ tag: 'link', attrs: { rel: 'modulepreload', href: '/' + experience.fileName, crossorigin: '' } }] : [];
+      const tags = experience ? [{ tag: 'link', attrs: { rel: 'modulepreload', href: '/' + experience.fileName, crossorigin: '' } }] : [];
+      for (const path of ['/textures/entrance/garden.webp','/textures/entrance/kitten.webp','/textures/entrance/kitten-body.webp','/textures/entrance/tree-composed.webp','/textures/entrance/dadi-composed.webp','/textures/common/jiadi.svg']) {
+        tags.push({tag:'link', attrs:{rel:'preload',as:'image',href:path+'?v='+versions[path],crossorigin:'anonymous',fetchpriority:'auto'}});
+      }
+      return tags;
     },
     writeBundle({ dir }) {
       cpSync('public', dir, {

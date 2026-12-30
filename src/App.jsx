@@ -22,7 +22,7 @@ const Experience = lazy(() => import('./components/canvas/Experience'));
 
 import './styles/main.scss';
 
-import { ENTRANCE_TEXTURES, CORRIDOR_TEXTURES, IMAGE_ASSETS } from './config/texturePreloadList';
+import { ENTRANCE_TEXTURES, IMAGE_ASSETS } from './config/texturePreloadList';
 
 // Single images and atlas groups sometimes share a URL. Reuse the decoded
 // HTMLImageElement, while keeping sampler and repeat settings per texture.
@@ -31,7 +31,9 @@ if (import.meta.env.PROD) {
   const versions = __TEXTURE_VERSIONS__;
   THREE.DefaultLoadingManager.setURLModifier(path => versions[path] ? path + '?v=' + versions[path] : path);
 }
-for (const path of new Set([...ENTRANCE_TEXTURES, ...CORRIDOR_TEXTURES])) useTexture.preload(path);
+export function prepareEntrance() {
+    for (const path of new Set(ENTRANCE_TEXTURES)) useTexture.preload(path);
+}
 
 // Helper component to handle global audio enable on interaction
 const GlobalAudioEnabler = () => {
@@ -75,6 +77,19 @@ function AppContent() {
 
 
   useEffect(initAudio, []);
+  useEffect(() => {
+    if (!sceneReady) return;
+    // Do not compete with the first view; maps are small, but still optional.
+    const load = () => {
+      for (const path of IMAGE_ASSETS) {
+        const image = new Image();
+        image.fetchPriority = 'low';
+        image.src = path;
+      }
+    };
+    const id = setTimeout(load, 600);
+    return () => clearTimeout(id);
+  }, [sceneReady]);
 
   const handleSceneReady = useCallback(() => {
     requestAnimationFrame(() => {
@@ -132,6 +147,7 @@ function AppContent() {
             </>
           )}
 
+          <LoadingNotice ready={isLoaded} />
           {/* 2D Preloader */}
           <Preloader
             ready={sceneReady}
@@ -145,14 +161,35 @@ function AppContent() {
 
 import { AchievementsProvider } from './context/AchievementsContext';
 
-export default function App() {
+function LoadingNotice({ ready }) {
+  const [message, setMessage] = useState('');
+  const [longWait, setLongWait] = useState(false);
+  const [failed, setFailed] = useState('');
   useEffect(() => {
-    for (const path of IMAGE_ASSETS) {
-      const image = new Image();
-      image.fetchPriority = 'low';
-      image.src = path;
-    }
+    const loading = event => { setMessage(event.detail || ''); setLongWait(false); };
+    const failure = event => setFailed(event.detail || '3D 场景加载失败');
+    window.addEventListener('portfolio-loading', loading);
+    window.addEventListener('portfolio-failure', failure);
+    return () => {
+      window.removeEventListener('portfolio-loading', loading);
+      window.removeEventListener('portfolio-failure', failure);
+    };
   }, []);
+  useEffect(() => {
+    if (ready && !message) return;
+    const timer = setTimeout(() => setLongWait(true), 12000);
+    return () => { clearTimeout(timer); setLongWait(false); };
+  }, [ready, message]);
+  if (failed) return <div className="portfolio-load-notice" role="alert">
+    <span>{failed}</span><a href={window.location.href}>重新加载</a><a href="/start/">作品索引</a>
+  </div>;
+  if (!message && !longWait) return null;
+  return <div className="portfolio-load-notice" role="status">
+    <span>{message || '正在准备完整高清场景，请稍候…'}</span>
+    {longWait && <><a href={window.location.href}>重新加载</a><a href="/start/">作品索引</a></>}
+  </div>;
+}
+export default function App() {
 
   return (
       <AchievementsProvider>

@@ -2,43 +2,28 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
 
-// Paths follow the five foliage silhouettes in the original 6 x 8 sketch.
-// The cable and all of the exposed trunk sit outside these regions.
-const canopy = new Path2D([
-    'M20 20H397V156L306 151 277 163 245 182 149 193 108 202 25 197Z',
-    'M100 217L145 170 188 164 257 144 335 148 409 205 388 252 290 248 243 258 170 246 103 249Z',
-    'M16 231L95 216 138 247 154 267 152 285 128 290 110 306 18 310Z',
-    'M224 284L262 264 323 252 367 315 304 327 260 314 235 307 218 300Z',
-].join(' '));
-
+// Baked once from the original full-resolution canvas composition. The
+// separate 1-bit hit map is generated from the original getImageData pixels,
+// preserving exactly which points bend a branch and trigger falling flowers.
 export default function BlossomTree({ wind }) {
-    const [sketch, flowers] = useLoader(THREE.TextureLoader, [
-        '/textures/entrance/tree_sketch.webp',
-        '/textures/entrance/blossoms.webp',
+    const [art, hits] = useLoader(THREE.TextureLoader, [
+        '/textures/entrance/tree-composed.webp',
+        '/textures/entrance/tree-hit-mask.png',
     ]);
     const { texture, pixels } = useMemo(() => {
         const canvas = document.createElement('canvas');
-        canvas.width = sketch.image.width;
-        canvas.height = sketch.image.height;
-        const ctx = canvas.getContext('2d');
-        ctx.scale(canvas.width / 420, canvas.height / 560);
-        ctx.drawImage(sketch.image, 0, 0, 420, 560);
-        ctx.save();
-        ctx.clip(canopy);
-        ctx.globalCompositeOperation = 'multiply';
-        ctx.globalAlpha = 0.86;
-        for (let x = 0; x < 420; x += 225) {
-            for (let y = 0; y < 340; y += 225) {
-                ctx.drawImage(flowers.image, x, y, 225, 225);
-            }
-        }
-        ctx.restore();
-        ctx.globalCompositeOperation = 'destination-in';
-        ctx.drawImage(sketch.image, 0, 0, 420, 560);
+        canvas.width = art.image.width;
+        canvas.height = art.image.height;
+        canvas.getContext('2d').drawImage(art.image, 0, 0);
         const map = new THREE.CanvasTexture(canvas);
         map.colorSpace = THREE.SRGBColorSpace;
-        return { texture: map, pixels: ctx.getImageData(0, 0, canvas.width, canvas.height) };
-    }, [sketch, flowers]);
+        const hitCanvas = document.createElement('canvas');
+        hitCanvas.width = hits.image.width;
+        hitCanvas.height = hits.image.height;
+        const hitCtx = hitCanvas.getContext('2d');
+        hitCtx.drawImage(hits.image, 0, 0);
+        return { texture: map, pixels: hitCtx.getImageData(0, 0, hitCanvas.width, hitCanvas.height) };
+    }, [art, hits]);
 
     useEffect(() => () => texture.dispose(), [texture]);
     const tree = useRef();
@@ -64,8 +49,7 @@ export default function BlossomTree({ wind }) {
         const py = Math.floor((0.5 - point.y / 8) * pixels.height);
         const index = (py * pixels.width + px) * 4;
         const inCrown = moving && hit && !wind.airborne && px >= 0 && px < pixels.width &&
-            py >= 0 && py < pixels.height && pixels.data[index + 3] > 100 &&
-            pixels.data[index] > pixels.data[index + 1] + 6;
+            py >= 0 && py < pixels.height && pixels.data[index] > 127;
 
         if (inCrown) {
             last.set(point.x, point.y);

@@ -3,8 +3,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
 
-const RUBIK_SCRIBBLE_URL = '/fonts/RubikScribble-Regular.ttf';
-const CABIN_SKETCH_URL = '/fonts/CabinSketch-Regular.ttf';
+const RUBIK_SCRIBBLE_URL = '/fonts/RubikScribble-Regular.woff';
+const CABIN_SKETCH_URL = '/fonts/CabinSketch-Regular.woff';
 
 const HeroText = ({ position = [0, 0.3, 0] }) => {
     const groupRef = useRef();

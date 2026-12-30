@@ -1,7 +1,7 @@
 import { journey } from '../../crabJourney';
 import { useRef, useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../../hooks/useDeferredTexture';
 import { CanvasTexture, Color, PlaneGeometry, MathUtils, Vector3 } from 'three';
 
 const colours = ['#e86931','#009e81','#466bff','#9171fb','#288cee','#288ac7','#ee644b','#784bb5','#f43133','#15b7c6','#dd3575','#2aba65'];
@@ -106,6 +106,7 @@ export default function FloatingCodeParticles({ motion, active }) {
         return () => particles.forEach(p => { p.geom.dispose(); if (p.map !== atlas) p.map.dispose(); });
     }, [particles, motion, atlas]);
     useFrame(({clock, camera}, delta) => {
+        if (!active) return;
         const t = clock.elapsedTime;
         const half = 7.7 * camera.aspect;
         refs.current.forEach((m, i) => {

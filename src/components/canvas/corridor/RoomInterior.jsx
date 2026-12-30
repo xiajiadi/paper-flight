@@ -1,13 +1,16 @@
+import RoomStage from './RoomStage';
 import { lazy, useMemo, memo, Suspense, useEffect } from 'react';
 import { Text } from '@react-three/drei';
-import { useTexture } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../hooks/useDeferredTexture';
 import * as THREE from 'three';
 
-import { roomImports } from './RoomWarmup';
-const GalleryRoom = lazy(roomImports.gallery);
-const StudioRoom = lazy(roomImports.studio);
-const AboutRoom = lazy(roomImports.about);
-const ContactRoom = lazy(roomImports.contact);
+import { roomImports, readRoomPreparation } from './RoomWarmup';
+const rooms = Object.fromEntries(Object.entries(roomImports).map(([id, load]) => [id, lazy(load)]));
+function PreparedRoom({ roomId, ...props }) {
+    readRoomPreparation(roomId);
+    const Exhibit = rooms[roomId];
+    return <Exhibit {...props} />;
+}
 
 // Room configurations
 const ROOM_CONFIG = {
@@ -35,7 +38,7 @@ const NATURAL_TILE_W = (1582 / 94) * 0.15;
  * Memoized room geometry to prevent re-renders and improve performance.
  * Contains corridor + giant room at the end.
  */
-const RoomInterior = memo(({ label, showRoom, reveal, onReady, isExiting }) => {
+const RoomInterior = memo(({ label, roomId, showRoom, reveal, onReady, isExiting }) => {
     const { corridorWidth, corridorHeight, corridorDepth, roomWidth, roomHeight, roomDepth } = ROOM_CONFIG;
     const halfDepth = corridorDepth / 2;
     const roomZ = -corridorDepth - roomDepth / 2;
@@ -128,7 +131,7 @@ const RoomInterior = memo(({ label, showRoom, reveal, onReady, isExiting }) => {
         roomBackWall: new THREE.PlaneGeometry(roomWidth, roomHeight)
     }), []);
 
-    const isGallery = label === 'THE GALLERY';
+    const Exhibit = rooms[roomId];
 
     // Trigger onReady for generic rooms (which don't have their own component to do it)
     useEffect(() => {
@@ -138,7 +141,7 @@ const RoomInterior = memo(({ label, showRoom, reveal, onReady, isExiting }) => {
     }, [showRoom, label, onReady]);
 
     return (
-        <group position={[0, -0.149, 0]} visible={showRoom}>
+        <group position={[0, -0.149, 0]} visible={reveal}>
             {/* === CORRIDOR (The "Mini-Corridor" Transition) === */}
             {/* Left wall */}
             <mesh
@@ -199,33 +202,12 @@ const RoomInterior = memo(({ label, showRoom, reveal, onReady, isExiting }) => {
             {/* === ROOM CONTENT === */}
             {showRoom && (
                 <group>
-                    {isGallery ? (
-                        // === NEW GALLERY ROOM ===
-                        // Positioned at the end of the corridor
+                    {Exhibit ? (
                         <group position={[0, -0.5, -corridorDepth]}>
                             <Suspense fallback={null}>
-                                <GalleryRoom showRoom={reveal} onReady={onReady} isExiting={isExiting} />
-                            </Suspense>
-                        </group>
-                    ) : label === 'THE STUDIO' ? (
-                        // === NEW STUDIO ROOM ===
-                        <group position={[0, -0.5, -corridorDepth]}>
-                            <Suspense fallback={null}>
-                                <StudioRoom showRoom={reveal} onReady={onReady} isExiting={isExiting} />
-                            </Suspense>
-                        </group>
-                    ) : label === 'THE ABOUT' ? (
-                        // === NEW ABOUT ROOM ===
-                        <group position={[0, -0.5, -corridorDepth]}>
-                            <Suspense fallback={null}>
-                                <AboutRoom showRoom={reveal} onReady={onReady} isExiting={isExiting} />
-                            </Suspense>
-                        </group>
-                    ) : label === "LET'S CONNECT" ? (
-                        // === NEW CONTACT ROOM ===
-                        <group position={[0, -0.5, -corridorDepth]}>
-                            <Suspense fallback={null}>
-                                <ContactRoom showRoom={reveal} onReady={onReady} isExiting={isExiting} />
+                                <RoomStage roomId={roomId} reveal={reveal} onReady={onReady}>
+                                    <PreparedRoom roomId={roomId} showRoom={reveal} onReady={onReady} isExiting={isExiting} />
+                                </RoomStage>
                             </Suspense>
                         </group>
                     ) : (

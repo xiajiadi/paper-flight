@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../hooks/useDeferredTexture';
 import { PlaneGeometry, SRGBColorSpace, MathUtils } from 'three';
 
 // Atlas order, X and Y at the resting camera, depth, size and pencil tilt.

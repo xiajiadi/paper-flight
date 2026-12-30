@@ -68,3 +68,14 @@
         mix-blend-mode: multiply; // Make it look written on paper
     }
 }
+// A discrete note only for genuine resource waits or rendering failures.
+.portfolio-load-notice {
+  position: fixed; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); z-index: 100000;
+  max-width: min(92vw, 560px); padding: 11px 16px;
+  background: #f9f7f0; color: #262626; border: 1px solid #67615a;
+  border-radius: 8px; box-shadow: 0 2px 10px #0002;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 12px; font: 14px/1.4 system-ui, sans-serif; text-align: center;
+  a { color: #57462d; text-decoration: underline; }
+}

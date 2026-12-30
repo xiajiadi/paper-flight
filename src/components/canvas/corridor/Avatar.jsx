@@ -2,7 +2,7 @@ import { journey, guidePoint } from '../crabJourney';
 import { useScene } from '../../../context/SceneContext';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../hooks/useDeferredTexture';
 import { DoubleSide, MathUtils, PlaneGeometry, SRGBColorSpace, Vector3 } from 'three';
 
 import { advanceCompanion, createCompanion, greet, placeCompanion, width as crabWidth } from './shoulderCrab';
@@ -46,10 +46,15 @@ function createPortrait() {
         const y = 225 + (1 - uv.getY(i)) * 1200;
         joints.push(setJoint({}, x, y));
     }
-    return { geometry, joints, point: new Vector3(), anchorJoint: {} };
+    return { geometry, joints, point: new Vector3(), anchorJoint: {}, lastPose: [NaN, NaN, NaN, NaN, NaN] };
 }
 
-function pose({ geometry, joints, point, anchorJoint }, { age: time, wave, swing, anchor }) {
+function pose({ geometry, joints, point, anchorJoint, lastPose }, { age: time, wave, swing, anchor }) {
+    // Do not upload or recompute thousands of identical vertices while the
+    // portrait is outside its animation range. The full rig is still used
+    // for every actual animation frame and on the first visible frame.
+    if (lastPose[0]===time && lastPose[1]===wave && lastPose[2]===swing && lastPose[3]===anchor.x && lastPose[4]===anchor.y) return point;
+    lastPose[0]=time; lastPose[1]=wave; lastPose[2]=swing; lastPose[3]=anchor.x; lastPose[4]=anchor.y;
     setJoint(anchorJoint, anchor.x, anchor.y);
     const { position } = geometry.attributes;
     const breath = Math.sin(time * 2.15);

@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useLoader, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
 import { journey } from '../../crabJourney';
@@ -17,7 +17,6 @@ import { cue } from '../../../../utils/effects';
 // 🌊 CONTACT ROOM v2 - MESSAGE IN A BOTTLE
 // Immersive experience: write message, roll into bottle, throw
 // ============================================
-import { useTexture } from '@react-three/drei';
 import { usePaintMaterial } from '../Gallery/usePaintMaterial';
 
 const WAVE_LAYERS = 4;
@@ -97,13 +96,13 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [isExiting, isTeleporting, hidePopup, isWarmup, showRoom, activePopup?.id]);
 
     // Load Sea Texture
-    const seaTexture = useTexture("/textures/contact/faletopdown.webp");
+    const seaTexture = useLoader(THREE.TextureLoader, "/textures/contact/faletopdown.webp");
     // Load Molo Texture
-    const moloTexture = useTexture("/textures/contact/molo.webp");
+    const moloTexture = useLoader(THREE.TextureLoader, "/textures/contact/molo.webp");
     // Load Latarnia Texture
-    const latarniaTexture = useTexture("/textures/contact/latarnia.webp");
+    const latarniaTexture = useLoader(THREE.TextureLoader, "/textures/contact/latarnia.webp");
     // Load Statek Texture
-    const statekTexture = useTexture("/textures/contact/statek.webp");
+    const statekTexture = useLoader(THREE.TextureLoader, "/textures/contact/statek.webp");
 
 
     // Configure texture repeating (1:1 scale)
@@ -124,6 +123,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [seaTexture, moloTexture]);
 
     useEffect(() => {
+        if (!showRoom) return;
         // Change to YXZ smoothly on mount for proper head nodding, 
         // avoiding mathematical snapping of the Euler angles.
         camera.rotation.reorder('YXZ');
@@ -132,7 +132,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             // Restore default XYZ on unmount so other rooms/corridors don't break
             camera.rotation.reorder('XYZ');
         };
-    }, [camera]);
+    }, [camera, showRoom]);
 
     // ===== PAINT TRANSITION =====
     // Contact is on the RIGHT side of the corridor, so reveal goes from right (+X) into the room
@@ -150,8 +150,8 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
     const wasTeleportedRef = useRef(false);
     useEffect(() => {
-        if (isTeleporting) wasTeleportedRef.current = true;
-    }, [isTeleporting]);
+        if (showRoom && isTeleporting) wasTeleportedRef.current = true;
+    }, [showRoom, isTeleporting]);
 
     useEffect(() => {
         if (showRoom && !isWarmup) {
@@ -233,7 +233,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
     const harbour=useMemo(()=>makeHarbour(onBeforeCompile),[onBeforeCompile]);
     const tower=useRef(), puff=useRef();
-    const cloud=useTexture('/textures/clouds/254b8ec8-d6f7-4275-956f-7bab65b2ce2d.webp');
+    const cloud=useLoader(THREE.TextureLoader, '/textures/clouds/254b8ec8-d6f7-4275-956f-7bab65b2ce2d.webp');
     useEffect(()=>()=> {
         harbour.wash.texture.dispose();
         if(journey.pier?.data?.lineId?.startsWith('bay-') && !isWarmup)journey.pier=null;
@@ -285,7 +285,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             }
         });
 
-        if(!isWarmup)tickHarbour(harbour,state,delta,groupRef.current,statekRef.current,puff.current,tower.current,
+        if(showRoom && !isWarmup)tickHarbour(harbour,state,delta,groupRef.current,statekRef.current,puff.current,tower.current,
             currentRoom==='contact' && !isTeleporting && !isExiting);
     });
 

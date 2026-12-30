@@ -1,7 +1,7 @@
 import { cue } from '../../../utils/effects';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useLayoutEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../hooks/useDeferredTexture';
 import { DoubleSide, MathUtils, Vector3 } from 'three';
 import { useScene } from '../../../context/SceneContext';
 import { guidePoint, journey } from '../crabJourney';
@@ -45,6 +45,11 @@ function rigCanopy(geometry){
     }
     return blades;
 }
+// The vertex-to-hinge table is identical in every repeated corridor.
+// Prepare it while the corridor is still hidden, not on the first scroll
+// reaching the tree. Only the spring state belongs to each individual tree.
+let sharedCanopy;
+const newCanopy = geometry => (sharedCanopy ??= rigCanopy(geometry)).map(blade => ({ ...blade, x:0, v:0 }));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const sprays=[[.34,.42],[-.45,.58],[.62,.18],[-.65,.2],[.08,1.1],[.54,.94],[-.19,.76]];
 const colours=['#ec738c','#ffb0b5','#f4acaf','#fff0de','#ed6887'];
@@ -70,6 +75,7 @@ export default function Crabapple({x,y,z}) {
     const tree=useTexture('/textures/corridor/crabapple.webp');
     const root=useRef(), twigs=useRef(), geometry=useRef(), loose=useRef([]), hover=useRef(false);
     const s=useMemo(makeTree,[]);
+    useLayoutEffect(() => { s.blades = newCanopy(geometry.current); }, [s]);
     const shade=useMemo(()=>shader=>{
         shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
             #include <map_fragment>
@@ -87,7 +93,7 @@ export default function Crabapple({x,y,z}) {
             hover.current=false;
             if(journey.visitedTree===twigs.current)journey.visitedTree=null;
         }
-        const blades=d<12 ? (s.blades ??= rigCanopy(geometry.current)) : [];
+        const blades=d<12 ? s.blades : [];
         const t=s.clock+=dt, carrying=journey.mode==='blossom';
         s.age=carrying?s.age+dt:0;
         const age=s.age;

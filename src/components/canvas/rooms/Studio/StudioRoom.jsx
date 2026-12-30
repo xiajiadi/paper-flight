@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
-import { MathUtils, Vector3 } from 'three';
+import { useLoader, useFrame, useThree } from '@react-three/fiber';
+import { useDeferredTexture as useTexture } from '../../../../hooks/useDeferredTexture';
+import { MathUtils, Vector3, TextureLoader } from 'three';
 import gsap from 'gsap';
 import { useScene } from '../../../../context/SceneContext';
 import { useAchievements } from '../../../../context/AchievementsContext';
@@ -28,13 +28,13 @@ import { assets, screenTexture } from './screenTexture';
 export function prepare() {
     for (const shell of Object.values(shells)) useTexture.preload(shell);
     useTexture.preload(assets);
-    idleSheets(assets, CONTENT_DATA, (item, images) => {
+    return idleSheets(assets, CONTENT_DATA, (item, images) => {
         screenTexture(item, images.map(image => ({ image }))).dispose();
     });
 }
 
 function Device({ item, meshRef, selected, paint, inspect }) {
-    const maps = useTexture(shells[item.device]);
+    const maps = useLoader(TextureLoader, shells[item.device]);
     const hover = useRef(false);
     return <group ref={meshRef} position={[item.x, item.baseY, item.z]} rotation={[0, item.rot, 0]}
         onPointerOver={e => { e.stopPropagation(); hover.current = true; cue('hover'); document.body.style.cursor = 'pointer'; }}
@@ -67,7 +67,7 @@ export default function StudioRoom({ showRoom, onReady, isExiting, isWarmup }) {
     const { camera, size } = useThree();
     const { currentRoom, overlayContent, openOverlay, isTeleporting } = useScene();
     const { unlockAchievement, hidePopup } = useAchievements();
-    const active = !isWarmup && !isExiting && !isTeleporting && currentRoom === 'studio';
+    const active = showRoom && !isWarmup && !isExiting && !isTeleporting && currentRoom === 'studio';
     const mobile = size.width < 768;
     const items = useMemo(() => build(mobile ? 1.52 : 2.2), [mobile]);
     const group = useRef(), tower = useRef(), devices = useRef([]);
@@ -78,7 +78,7 @@ export default function StudioRoom({ showRoom, onReady, isExiting, isWarmup }) {
 
 
     useEffect(() => {
-        if (isTeleporting) motion.teleport = true;
+        if (showRoom && isTeleporting) motion.teleport = true;
         if (!showRoom || isWarmup || motion.teleport) {
             uniformsData.uPaintProgress.value = 1;
             return;

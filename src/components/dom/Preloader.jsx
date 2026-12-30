@@ -208,15 +208,11 @@ const Preloader = ({ onComplete, ready }) => {
   // ----------------------------------------
   useEffect(() => {
     let newTarget = 0;
-    if (active) {
-      newTarget = (realProgress / 100) * 85;
-    } else {
-      if (ready) {
-        newTarget = 100;
-      } else {
-        newTarget = 90;
-      }
-    }
+    // Optional background preloads must never hold the door to the ready
+    // entrance shut. The entrance's real rendered frames are the authority.
+    if (ready) newTarget = 100;
+    else if (active) newTarget = (realProgress / 100) * 85;
+    else newTarget = 90;
 
     setTargetProgress(prev => Math.max(prev, newTarget));
   }, [realProgress, active, ready]);

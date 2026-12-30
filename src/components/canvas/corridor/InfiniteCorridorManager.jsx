@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, startTransition } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 
 import { journey } from '../crabJourney';
@@ -63,7 +63,9 @@ const InfiniteCorridorManager = ({
     // Keep the current segment and only neighbours close enough to enter the
     // visibility window. Hysteresis avoids remounts when reversing a scroll.
     const [activeSegments, setActiveSegments] = useState([-1, 0]);
+    const [fullBack, setFullBack] = useState(false);
     useFrame(() => {
+        if (!clipSegmentNeg1 && !fullBack && camera.position.z > 12) startTransition(() => setFullBack(true));
         const offset = 10 - camera.position.z;
         const current = Math.floor(offset / SEGMENT_LENGTH);
         const along = offset - current * SEGMENT_LENGTH;
@@ -83,7 +85,7 @@ const InfiniteCorridorManager = ({
                         segmentIndex={segmentIndex}
                         onDoorEnter={onDoorEnter}
                         hideSegmentDoors={hideDoorsForSegments.includes(segmentIndex)}
-                        zClip={clipSegmentNeg1 && segmentIndex === -1 ? 22 : 100000}
+                        zClip={segmentIndex === -1 && (clipSegmentNeg1 || !fullBack) ? 22 : 100000}
                         setCameraOverride={setCameraOverride}
                     />
                 </SegmentVisibilityWrapper>

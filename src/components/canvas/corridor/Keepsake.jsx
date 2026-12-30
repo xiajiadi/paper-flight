@@ -1,7 +1,7 @@
 import { cue } from '../../../utils/effects';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../hooks/useDeferredTexture';
 import { MathUtils, Quaternion, Euler, Vector3 } from 'three';
 import { useScene } from '../../../context/SceneContext';
 import { guidePoint, journey } from '../crabJourney';

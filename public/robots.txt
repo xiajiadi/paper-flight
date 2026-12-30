@@ -22,4 +22,4 @@ Allow: /
 User-agent: Meta-ExternalAgent
 Allow: /
 
-Sitemap: https://xiajiadi1.us.ci/sitemap.xml
+Sitemap: https://perf-preview.xiajiadi1.us.ci/sitemap.xml

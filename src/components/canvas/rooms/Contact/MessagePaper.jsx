@@ -1,12 +1,13 @@
 /* eslint-disable react/no-unknown-property */
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Text, useTexture, Html, useCursor } from '@react-three/drei';
+import { Text, Html, useCursor } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../../hooks/useDeferredTexture';
 import * as THREE from 'three';
 
 const PAPER_WIDTH = 1.51; // Legacy ratio 1197/1340
 const PAPER_HEIGHT = 1.7;
-const FONT_PATH = '/fonts/CabinSketch-Regular.ttf';
+const FONT_PATH = '/fonts/CabinSketch-Regular.woff';
 
 // Helper: Interactive Text Field with Smooth Animation and Invisible Hitbox
 const InteractiveTextField = ({

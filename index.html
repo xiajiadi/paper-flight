@@ -4,17 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fafafa">
-  <title>xiajiadi | Interactive Portfolio</title>
+  <title>个人网站 | 夏佳迪</title>
   <meta name="description" content="Explore xiajiadi's projects through a hand-drawn 3D portfolio.">
-  <meta property="og:title" content="xiajiadi | Interactive Portfolio">
+  <meta property="og:title" content="个人网站 | 夏佳迪">
   <meta property="og:description" content="Explore the gallery, studio and sketchbook.">
-  <meta property="og:url" content="https://xiajiadi1.us.ci/">
-  <link rel="canonical" href="https://xiajiadi1.us.ci/">
+  <meta property="og:url" content="https://perf-preview.xiajiadi1.us.ci/">
+  <link rel="canonical" href="https://perf-preview.xiajiadi1.us.ci/">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="/textures/paper-texture.webp">
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root"><main class="boot-paper" aria-label="正在准备高清作品集"><span>个人网站</span><small>正在准备高清场景…</small><a href="/start/">作品索引</a></main></div>
+  <style>
+    .boot-paper{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fafafa url('/textures/paper-texture.webp') center/cover;color:#222;font-family:system-ui,sans-serif}
+    .boot-paper span{font-size:26px;letter-spacing:.15em}.boot-paper small{font-size:14px}.boot-paper a{font-size:13px;color:#6a645b;margin-top:12px}
+  </style>
   <noscript>Enable JavaScript to enter the 3D portfolio, or <a href="/start/">open the project index</a>.</noscript>
   <script type="module" src="/src/main.jsx"></script>
 </body>

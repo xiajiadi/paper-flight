@@ -1,7 +1,7 @@
 import { guidePoint } from '../crabJourney';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { useDeferredTexture as useTexture } from '../../../hooks/useDeferredTexture';
 import { MathUtils, Vector2, Vector3 } from 'three';
 import { createWash, injectWash, spring } from '../inkWash';
 import { createPet, draw, durations } from '../CrabSprite';

@@ -1,8 +1,7 @@
 import { guidePoint, journey } from '../../crabJourney';
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
-import { MathUtils, Vector3 } from 'three';
+import { useLoader, useFrame } from '@react-three/fiber';
+import { MathUtils, Vector3, TextureLoader } from 'three';
 import { createPet, draw } from '../../CrabSprite';
 import { createWash, injectWash, spring } from '../../inkWash';
 
@@ -90,7 +89,7 @@ export function tint(shader, life, kind) {
 }
 
 export function GallerySky({ life, onBeforeCompile }) {
-    const map = useTexture('/textures/gallery/changsha.webp');
+    const map = useLoader(TextureLoader, '/textures/gallery/changsha.webp');
     const compile = useMemo(() => shader => {
         onBeforeCompile(shader);
         tint(shader, life, 'sky');
@@ -193,7 +192,7 @@ function escapePose(p, width, life, dt) {
 export function GalleryWalker({ life, curve, rope, scroll, busy, gap, count, enabled }) {
     const crab = useRef();
     const clouds = useRef([]);
-    const art = useTexture(cloudArt);
+    const art = useLoader(TextureLoader, cloudArt);
     const p = useMemo(createWalker, []);
     const resting = useMemo(() => rope.attributes.position.array.slice(), [rope]);
     const compileCloud = useMemo(() => shader => tint(shader, life, 'cloud'), [life]);

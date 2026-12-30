@@ -1,7 +1,7 @@
 import { cue } from '../../../../utils/effects';
 import { useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { useTexture, Text } from '@react-three/drei';
+import { useLoader, useFrame } from '@react-three/fiber';
+import { Text } from '@react-three/drei';
 import * as THREE from 'three';
 import '../../shaders/RevealMaterial';
 import { isTouchDevice } from '../../../../utils/deviceDetect';
@@ -18,11 +18,11 @@ const SocialBarrel = ({ index, handle, harbour, compact, position, rotation = [0
     // Load texture based on prop. 
     // Note: If you change the texture on the fly, this might suspend. 
     // Ideally textures are preloaded or consistent.
-    const texture = useTexture(texturePath);
+    const texture = useLoader(THREE.TextureLoader, texturePath);
     // Determine the painted texture path from the base texture path
     const isTouch = isTouchDevice();
     const paintedTexturePath = texturePath.replace('.png', '_painted.png').replace('.webp', '_painted.webp');
-    const texturePainted = useTexture(paintedTexturePath);
+    const texturePainted = useLoader(THREE.TextureLoader, paintedTexturePath);
     const textRef = useRef();
 
     const [hovered, setHovered] = useState(false);
@@ -132,7 +132,7 @@ const SocialBarrel = ({ index, handle, harbour, compact, position, rotation = [0
                     position={[0, scale[1] * 0.26, 0.05]} // Adjust Y position to hit the wooden board on top of the barrel
                     rotation={[0, 0, 0.03]} // Slight tilt to match a drawn wooden board
                     fontSize={scale[0] * (label.length>7?.122:.14)}
-                    font="/fonts/CabinSketch-Bold.ttf"
+                    font="/fonts/CabinSketch-Bold.woff"
                     color="#111111"
                     fillOpacity={paintUniforms ? 0 : 1}
                     anchorX="center"
@@ -143,7 +143,7 @@ const SocialBarrel = ({ index, handle, harbour, compact, position, rotation = [0
             )
             }
             <Text ref={alias} visible={false} position={[0,scale[1]*.047,.073]}
-                font="/fonts/CabinSketch-Bold.ttf" fontSize={scale[0]*.112} color="#362620"
+                font="/fonts/CabinSketch-Bold.woff" fontSize={scale[0]*.112} color="#362620"
                 outlineWidth={.022} outlineColor="#fff8ee" anchorX="center" anchorY="middle">
                 {handle}
             </Text>

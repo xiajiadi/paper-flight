@@ -1,3 +1,4 @@
+import { prepareRoom } from '../canvas/corridor/RoomWarmup';
 import { journey } from '../canvas/crabJourney';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
@@ -27,6 +28,7 @@ const NavigationUI = () => {
     const { showTutorial, unlockAchievement } = useAchievements();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [hoveredRoom, setHoveredRoom] = useState(null);
+    useEffect(() => { if (hoveredRoom) prepareRoom(hoveredRoom); }, [hoveredRoom]);
     const [isExiting, setIsExiting] = useState(false); // Track when back button is clicked
 
     // Audio controls state
