@@ -4,7 +4,7 @@
 
 **一座可以走进去、可以亲手染上颜色的手绘作品集。**
 
-A little hand-drawn world on the web · 夏佳迪
+A little hand-drawn world on the web · xiajiadi
 
 [![走进个人网站：樱花树、风铃、小克和窗边挥手的我](docs/entrance.png)](https://perf-preview.xiajiadi1.us.ci/)
 
@@ -18,7 +18,7 @@ A little hand-drawn world on the web · 夏佳迪
 
 ## 欢迎来我家
 
-我是夏佳迪，湖南师范大学的一名教育技术学学生。我想把自己的作品、喜爱的技术、校园的风景和一些天马行空的想法，放在一间可以亲自走进去的房子里。
+你好，我是 xiajiadi。我想把自己的作品、喜爱的技术、生活里的风景和一些天马行空的想法，放在一间可以亲自走进去的房子里。
 
 推开樱花树下的门，你会遇见一只橙色的小螃蟹——**小克**。跟着它走过铅笔画一样的走廊，打开不同的房间；手指或鼠标掠过的地方，原本的黑白画也会慢慢染上颜色。
 
@@ -40,24 +40,24 @@ A little hand-drawn world on the web · 夏佳迪
 
 | [01 · 阳台 / Gallery](https://perf-preview.xiajiadi1.us.ci/gallery) | [02 · 工作室 / Studio](https://perf-preview.xiajiadi1.us.ci/studio) |
 | :---: | :---: |
-| [![长沙阳台上晾晒的项目手稿](docs/gallery.png)](https://perf-preview.xiajiadi1.us.ci/gallery) | [![漂浮旋转的屏幕与小克](docs/studio.png)](https://perf-preview.xiajiadi1.us.ci/studio) |
-| 把一件件作品挂上晾衣绳。远处是长沙的风景，近处是杏序、课溯、手语星球、二里半等 **12 件作品**。滚动挑选，点击画框，看看每个作品背后的故事。 | 电视、手机与电脑悄悄悬浮在空中。拖动旋转、挑一块屏幕打开，走进我的工具箱、创作与调试日常。 |
+| [![阳台上晾晒的项目手稿](docs/gallery.png)](https://perf-preview.xiajiadi1.us.ci/gallery) | [![漂浮旋转的屏幕与小克](docs/studio.png)](https://perf-preview.xiajiadi1.us.ci/studio) |
+| 把一件件作品挂上晾衣绳。远处是城市的风景，近处是杏序、课溯、手语星球、二里半等 **12 件作品**。滚动挑选，点击画框，看看每个作品背后的故事。 | 电视、手机与电脑悄悄悬浮在空中。拖动旋转、挑一块屏幕打开，走进我的工具箱、创作与调试日常。 |
 | [03 · 纸上飞行 / About](https://perf-preview.xiajiadi1.us.ci/about) | [04 · 海边 / Contact](https://perf-preview.xiajiadi1.us.ci/contact) |
 | [![一架纸飞机穿过暖色山谷](docs/flight.png)](https://perf-preview.xiajiadi1.us.ci/about) | [![海港的栈桥、漂流桶、纸船与灯塔](docs/contact.png)](https://perf-preview.xiajiadi1.us.ci/contact) |
 | 和小克一起乘纸飞机出发。从云朵、山谷飞向远处的风景，在行进中认识我。 | 在画出来的海面上吹吹风。点一点漂流桶、纸船和远处的灯塔，看看它们的反应。 |
 
 ## 把黑白世界一点点染成彩色
 
-走廊的墙上挂着几幅我熟悉的风景：湖师大校门、桃子湖、橘子洲、爱晚亭。走近它们，点开画框，再用鼠标或手指轻轻划过画面，就像在纸上涂水彩。小克甚至会偷偷抓住画框陪你一起玩。
+走廊的墙上挂着几幅我喜欢的风景画。走近它们，点开画框，再用鼠标或手指轻轻划过画面，就像在纸上涂水彩。小克甚至会偷偷抓住画框陪你一起玩。
 
-[![湖南师范大学校门的手绘图正在被染色](docs/campus.png)](https://perf-preview.xiajiadi1.us.ci/)
+[![一幅手绘风景正在被染上颜色](docs/campus.png)](https://perf-preview.xiajiadi1.us.ci/)
 
 ## 小克藏了什么？
 
 这只橙色小螃蟹并不是一张静止的贴纸。它会指路、搭顺风肩、跳上晾衣绳、坐着纸飞机吹风，也会因为你走得太快而着急。**有些好玩的东西，要停一会儿才能发现。**
 
 - 🌸 **门口**：把鼠标移到门旁的窗户，我会探出身子向你挥手。再看看花丛里的猫咪、樱花和会响的风铃。别急着推门。
-- 🖼️ **走廊**：给校园画作上色，找找相框和海棠里躲着的小克。
+- 🖼️ **走廊**：给墙上的画作上色，找找相框和海棠里躲着的小克。
 - 🖥️ **桃子湖工作台**：走到走廊里的电脑前，点开屏幕，试着输入一句话。
 - 🧺 **阳台与工作室**：画纸会摇晃，屏幕可以旋转、选中；仔细看看小克去了哪里。
 - ☁️ **纸上飞行**：一路飞过去，看看小克怎样追着云朵跑。
