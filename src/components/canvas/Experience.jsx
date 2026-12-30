@@ -1,0 +1,110 @@
+import { CrabDirector } from './CrabGuide';
+import { useCallback, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+
+import InfiniteCorridorManager from './corridor/InfiniteCorridorManager';
+import EntranceDoors from './entrance/EntranceDoors';
+import EmptyCorridor from './entrance/EmptyCorridor';
+import TeleportRoom from './corridor/TeleportRoom';
+import RoomWarmup from './corridor/RoomWarmup';
+import useInfiniteCamera from '../../hooks/useInfiniteCamera';
+import SignSystem from './entrance/SignSystem';
+import useEntranceWind from './entrance/useEntranceWind';
+import { useScene } from '../../context/SceneContext';
+
+// Positioning:
+// - Segment -1's SegmentDoors are at Z=15
+// - Entrance doors at Z=22 (in front of segment doors)
+// - ITOM/Avatar at Z≈5.5
+// - Camera starts at Z=28, ends at Z=8 (in front of avatar)
+const ENTRANCE_DOORS_Z = 22;
+
+/**
+ * Experience Component
+ * 
+ * Flow:
+ * 1. Preloader fades out -> user sees 3D entrance doors
+ * 2. Click doors -> they open + camera flies through
+ * 3. Behind doors: infinite corridor with ITOM
+ */
+const Experience = ({ isLoaded, onSceneReady, guide }) => {
+    // Use SceneContext for room state
+    const { hasEntered, markEntered, enterRoom, isTeleporting, isInRoom, pendingDoorClick } = useScene();
+
+    const { camera } = useThree();
+    const wind = useEntranceWind(isLoaded && !hasEntered);
+
+    // Camera control - both scroll and parallax only work after entering
+    // Disable during teleporting to prevent scroll interference
+    const { setCameraOverride } = useInfiniteCamera({
+        segmentLength: 80,
+        scrollSpeed: 0.025,
+        parallaxIntensity: 0.4,
+        smoothing: 0.06,
+        scrollEnabled: hasEntered && !isTeleporting && !isInRoom,
+        parallaxEnabled: hasEntered && !isTeleporting && !isInRoom
+    });
+
+    // NOTE: Camera override is now managed directly by DoorSection.jsx
+    // We removed the useEffect that was calling setCameraOverride here because
+    // it conflicted with DoorSection's direct control and caused camera jumps.
+    // The scrollEnabled/parallaxEnabled props already handle disabling scroll when in room.
+
+
+    // Handle entrance complete
+    const handleEntranceComplete = useCallback(() => {
+        markEntered();
+    }, [markEntered]);
+
+    // Handle door enter from inside corridor
+    const handleDoorEnter = useCallback((doorId) => {
+        enterRoom(doorId);
+        // console.log('Entering:', doorId);
+    }, [enterRoom]);
+
+    // This component commits only after the visible Suspense tree is ready.
+    // Allow the entrance to finish a real render before starting the tear.
+    const frames = useRef(0);
+    useFrame(() => {
+        if (frames.current < 3 && ++frames.current === 3) onSceneReady();
+    });
+
+    return (
+        <>
+            <RoomWarmup />
+            {/* === EMPTY CORRIDOR (provides context during entrance) === */}
+            {!hasEntered && (
+                <EmptyCorridor camera={camera} />
+            )}
+
+            {/* === ENTRANCE DOORS (visible until entered) === */}
+            {!hasEntered && (
+                <EntranceDoors
+                    wind={wind}
+                    position={[0, 0, ENTRANCE_DOORS_Z]}
+                    onComplete={handleEntranceComplete}
+                />
+            )}
+
+            {/* Separate SignSystem to avoid fragment nesting issues if any */}
+            {!hasEntered && (
+                <SignSystem wind={wind} position={[0, 0, ENTRANCE_DOORS_Z]} />
+            )}
+
+            {/* === INFINITE CORRIDOR (segment -1 SegmentDoors hidden during entrance) === */}
+            <InfiniteCorridorManager
+                onDoorEnter={handleDoorEnter}
+                hideDoorsForSegments={hasEntered ? [] : [-1]} // Hide segment -1's doors until entered
+                clipSegmentNeg1={!hasEntered} // Clip segment -1 visualization until entered
+                setCameraOverride={setCameraOverride}
+            />
+
+            {/* === TELEPORT ROOM (renders room directly during teleportation) === */}
+            <TeleportRoom />
+            <CrabDirector target={guide} ready={isLoaded} />
+        </>
+    );
+};
+
+export default Experience;
+

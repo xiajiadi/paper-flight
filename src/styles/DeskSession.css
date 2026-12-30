@@ -1,0 +1,59 @@
+.desk-window {
+  position:fixed; margin:auto; border:0; overflow:visible; background:none;
+  width:min(990px,92vw); max-height:96dvh; padding:0;
+  color:#efe9d7; font: 15px/1.52 Consolas, 'KaiTi','Microsoft YaHei',monospace;
+}
+.desk-window::backdrop {background:#2323307d;backdrop-filter:blur(5px)}
+.desk-shell {border:2px solid #393433; outline:1px solid #272527; outline-offset:4px;
+  background:#eeeae2 url('/textures/paper-texture.webp') center/cover; border-radius:17px 15px 12px 19px;
+  box-shadow:0 8px 0 #686561,0 30px 62px #1f1b2352; padding:0 16px 12px;
+  animation:desk-in .52s cubic-bezier(.18,.84,.3,1) both;}
+@keyframes desk-in {from {transform:translate(-14%,14%) scale(.32);opacity:0}}
+.desk-window header,.desk-window footer {display:flex; align-items:center; color:#302829;gap:7px;height:45px}
+.desk-window header i {height:11px;width:11px;border-radius:50%;background:#e18b71;border:1px solid}
+.desk-window header i:nth-child(2) {background:#f5d598}
+.desk-window header i:nth-child(3) {background:#9fcdb9}
+.desk-window header strong {flex:1;text-align:center;letter-spacing:3px}
+.desk-window button {background:none;color:inherit;font:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.desk-window header button,.desk-window form button {font-size:24px;padding:0 8px}
+.desk-window main {display:grid;grid-template-columns:1.1fr 1fr;height:min(55dvh,475px);background:#262636;border:2px solid #383434;border-radius:6px;overflow:hidden}
+.desk-chat,.desk-preview {display:flex;flex-direction:column;padding:clamp(14px,2vw,28px);min-width:0;min-height:0}
+.desk-chat h2 {margin:0 0 12px;font: bold 22px/1.4 Consolas,monospace;}
+.desk-chat b,.desk-chat h2,.thinking {color:#ffa27b}
+.desk-chat small {font-size:14px;color:#bdbace;font-weight:normal}
+.desk-chat em {font-style:normal;color:#96dbb3}
+.desk-spark {width:1em;height:1em;vertical-align:-.12em}
+.desk-log::-webkit-scrollbar {display:none}
+.desk-log {overflow:auto;flex:1;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;overflow-wrap:anywhere}
+.desk-log p {margin:0 0 10px;white-space:pre-wrap}
+.desk-chat form {display:flex;align-items:center;border-top:1px dashed #9a94a4;border-bottom:1px dashed #9a94a4;margin-top:10px}
+.desk-chat input {background:none;min-width:0;flex:1;border:0;outline:none;color:white;padding:10px;font:inherit;user-select:text}
+.desk-chat input::placeholder {color:#b2afc2}
+.desk-preview {background:#333444;gap:16px}
+.desk-preview>div {color:#ffddab;letter-spacing:2px;position:relative}
+.desk-preview>div span {font-size:11px;margin-left:8px}
+.desk-pin {position:absolute;right:14%;bottom:1px}
+.desk-window .desk-lake {position:relative;overflow:hidden;flex:1;background:url('/textures/corridor/taozi-lake.webp') center/cover;border-radius:6px;isolation:isolate;min-height:0}
+.desk-lake:after {content:'';position:absolute;inset:0;pointer-events:none;background:#141752;mix-blend-mode:multiply;opacity:0;transition:opacity 1s}
+.desk-lake.night:after {opacity:.76}
+.desk-water {position:absolute;inset:64% 0 0;background:repeating-radial-gradient(ellipse 95% 14% at 65% 35%,transparent 10%,#fff8 12%,transparent 16%,transparent 28%);animation:lake-flow var(--breeze) ease-in-out infinite alternate;animation-play-state:var(--play)}
+@keyframes lake-flow {from{opacity:.18;transform:scale(1)}to{opacity:.52;transform:scale(1.7)}}
+.desk-lake i {position:absolute;z-index:1;left:-6%;width:10px;height:6px;background:#ffa7bd;border-radius:2% 100%;animation:lake-petal var(--breeze) infinite linear;animation-play-state:var(--play)}
+@keyframes lake-petal {50%{transform:translate(70px,20px) rotate(270deg)}to{left:110%;transform:translateY(52px) rotate(610deg)}}
+.desk-lake code {position:absolute;text-align:left;inset:0;z-index:2;padding:15px;background:#242838ed;white-space:pre;line-height:1.3;color:#c8f2dd}
+.desk-preview nav {display:flex;flex-wrap:wrap;gap:8px}
+.desk-preview nav button {border:1px solid #9d97a4;border-radius:5px 9px 6px 8px;padding:5px 10px;font-size:14px}
+.desk-preview nav button:hover,.desk-preview nav button:focus-visible {color:#252539;background:#ffc19e}
+.desk-window footer {justify-content:space-between;height:27px;font-size:13px;padding-top:8px}
+@media(max-width:720px){
+ .desk-window {width:94vw;font-size:14px}
+ .desk-shell{padding:0 9px 8px}
+ .desk-window main {height:74dvh;grid-template-columns:1fr;grid-template-rows: 46% 54%}
+ .desk-preview{grid-row:1;gap:7px}
+ .desk-preview nav {gap:4px}
+ .desk-preview nav button {font-size:12px;padding:3px 6px}
+ .desk-lake code{font-size:11px;overflow:auto;padding:5px}
+ .desk-chat h2{font-size:18px}
+ .desk-window header{height:36px}
+}
+@media(prefers-reduced-motion:reduce){.desk-shell,.desk-water,.desk-lake i{animation:none}}
